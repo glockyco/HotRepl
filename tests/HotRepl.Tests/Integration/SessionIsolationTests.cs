@@ -65,9 +65,8 @@ public sealed class SessionIsolationTests
         var reply = await TickUntilReceivedAsync(engine, second, token);
 
         Assert.Equal("journal_query_result", (string?)reply["type"]);
-        Assert.DoesNotContain(
-            reply["entries"]!,
-            entry => string.Equals((string?)entry["id"], "reset-1", StringComparison.Ordinal)
+        Assert.DoesNotContain(reply["entries"]!, entry =>
+            string.Equals((string?)entry["id"], "reset-1", StringComparison.Ordinal)
         );
     }
 

@@ -168,8 +168,7 @@ public sealed class HotReplSession : IAsyncDisposable
             );
         }
 
-        var jobId =
-            (string?)response["jobId"]
+        var jobId = (string?)response["jobId"]
             ?? throw new HotReplProtocolException("missingJobId", "job_accepted is missing jobId.");
         var state = (string?)response["state"] ?? "running";
         var pollingInterval = options?.PollingInterval ?? _options.JobPollingInterval;

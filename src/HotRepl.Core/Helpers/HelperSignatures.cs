@@ -30,19 +30,13 @@ public static class HelperSignatures
     private static string Format(MethodInfo m)
     {
         var ps = m.GetParameters();
-        var pstr = string.Join(
-            ", ",
-            Array.ConvertAll(
-                ps,
-                p =>
-                {
-                    var part = $"{p.ParameterType.Name} {p.Name}";
-                    if (p.HasDefaultValue)
-                        part += $" = {p.DefaultValue ?? "null"}";
-                    return part;
-                }
-            )
-        );
+        var pstr = string.Join(", ", Array.ConvertAll(ps, p =>
+            {
+                var part = $"{p.ParameterType.Name} {p.Name}";
+                if (p.HasDefaultValue)
+                    part += $" = {p.DefaultValue ?? "null"}";
+                return part;
+            }));
         return $"{m.ReturnType.Name} {m.Name}({pstr})";
     }
 }
