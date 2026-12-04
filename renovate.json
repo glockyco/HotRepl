@@ -31,6 +31,13 @@
       "description": "Lunaris loads Newtonsoft.Json 13.0.3 for every plugin; newer APIs fail at runtime",
       "matchPackageNames": ["Newtonsoft.Json"],
       "allowedVersions": "<=13.0.3"
+    },
+    {
+      "description": "nix/bun-bin.nix pins Bun's hashes for the packageManager version, so a Bun update needs those hashes before CI can pass. Keep it out of the routine group and out of automerge.",
+      "matchDepNames": ["bun"],
+      "matchDepTypes": ["packageManager"],
+      "groupName": "Bun",
+      "automerge": false
     }
   ]
 }
