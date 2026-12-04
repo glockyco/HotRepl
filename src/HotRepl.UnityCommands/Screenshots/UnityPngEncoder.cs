@@ -83,9 +83,9 @@ internal static class UnityPngEncoder
 
     private static MethodInfo ResolveStaticEncodeToPng()
     {
-        var imageConversion =
-            Type.GetType("UnityEngine.ImageConversion, UnityEngine.ImageConversionModule")
-            ?? Type.GetType("UnityEngine.ImageConversion, UnityEngine");
+        var imageConversion = Type.GetType(
+            "UnityEngine.ImageConversion, UnityEngine.ImageConversionModule"
+        ) ?? Type.GetType("UnityEngine.ImageConversion, UnityEngine");
         if (imageConversion is null)
         {
             foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())

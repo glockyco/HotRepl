@@ -140,9 +140,9 @@ internal sealed class EndOfFrameUnityScreenshotCapturer : IUnityScreenshotCaptur
 
     private static MethodInfo ResolveCaptureScreenshotAsTexture()
     {
-        var screenCapture =
-            Type.GetType("UnityEngine.ScreenCapture, UnityEngine.ScreenCaptureModule")
-            ?? Type.GetType("UnityEngine.ScreenCapture, UnityEngine");
+        var screenCapture = Type.GetType(
+            "UnityEngine.ScreenCapture, UnityEngine.ScreenCaptureModule"
+        ) ?? Type.GetType("UnityEngine.ScreenCapture, UnityEngine");
         return screenCapture?.GetMethod(
             "CaptureScreenshotAsTexture",
             BindingFlags.Public | BindingFlags.Static,

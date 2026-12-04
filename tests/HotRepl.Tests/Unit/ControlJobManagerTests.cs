@@ -19,9 +19,8 @@ public class ControlJobManagerTests
             artifactDirectory: TestArtifacts.Directory()
         );
 
-        var job = manager.StartJob(
-            "request-1",
-            (_, _) => ValueTask.FromResult(CompiledCommandResult.Empty)
+        var job = manager.StartJob("request-1", (_, _) =>
+            ValueTask.FromResult(CompiledCommandResult.Empty)
         );
 
         Assert.Equal("running", job.State);
@@ -40,9 +39,8 @@ public class ControlJobManagerTests
         manager.StartJob("request-1", (_, _) => ValueTask.FromResult(CompiledCommandResult.Empty));
 
         var error = Assert.Throws<InvalidOperationException>(() =>
-            manager.StartJob(
-                "request-2",
-                (_, _) => ValueTask.FromResult(CompiledCommandResult.Empty)
+            manager.StartJob("request-2", (_, _) =>
+                ValueTask.FromResult(CompiledCommandResult.Empty)
             )
         );
 
@@ -56,17 +54,15 @@ public class ControlJobManagerTests
             maxEventBuffer: 100,
             artifactDirectory: TestArtifacts.Directory()
         );
-        var job = manager.StartJob(
-            "request-1",
-            (_, _) =>
-                ValueTask.FromResult(
-                    new CompiledCommandResult(
-                        Succeeded: true,
-                        Output: new JObject { ["ok"] = true },
-                        Artifacts: Array.Empty<HotRepl.Control.Artifacts.ArtifactRef>(),
-                        Diagnostics: Array.Empty<ControlCommandError>()
-                    )
+        var job = manager.StartJob("request-1", (_, _) =>
+            ValueTask.FromResult(
+                new CompiledCommandResult(
+                    Succeeded: true,
+                    Output: new JObject { ["ok"] = true },
+                    Artifacts: Array.Empty<HotRepl.Control.Artifacts.ArtifactRef>(),
+                    Diagnostics: Array.Empty<ControlCommandError>()
                 )
+            )
         );
 
         await manager.RunAsync(job.JobId);
@@ -83,9 +79,8 @@ public class ControlJobManagerTests
             maxEventBuffer: 100,
             artifactDirectory: TestArtifacts.Directory()
         );
-        var job = manager.StartJob(
-            "request-1",
-            (_, _) => throw new InvalidOperationException("boom")
+        var job = manager.StartJob("request-1", (_, _) =>
+            throw new InvalidOperationException("boom")
         );
 
         await manager.RunAsync(job.JobId);
@@ -104,15 +99,12 @@ public class ControlJobManagerTests
             artifactDirectory: TestArtifacts.Directory()
         );
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var job = manager.StartJob(
-            "request-1",
-            async (_, token) =>
-            {
-                started.SetResult();
-                await Task.Delay(TimeSpan.FromSeconds(30), token);
-                return CompiledCommandResult.Empty;
-            }
-        );
+        var job = manager.StartJob("request-1", async (_, token) =>
+        {
+            started.SetResult();
+            await Task.Delay(TimeSpan.FromSeconds(30), token);
+            return CompiledCommandResult.Empty;
+        });
 
         var run = manager.RunAsync(job.JobId).AsTask();
         await started.Task;
@@ -124,9 +116,8 @@ public class ControlJobManagerTests
         var status = manager.GetStatus(job.JobId);
         Assert.Equal("cancelled", status.State);
 
-        Assert.Contains(
-            manager.EventsAfter(job.JobId, 0),
-            e => string.Equals(e.State, "cancelled", StringComparison.Ordinal)
+        Assert.Contains(manager.EventsAfter(job.JobId, 0), e =>
+            string.Equals(e.State, "cancelled", StringComparison.Ordinal)
         );
     }
 
@@ -134,14 +125,11 @@ public class ControlJobManagerTests
     public async Task CancelAll_StopsActiveJobsDuringHostUnload()
     {
         var manager = new ControlJobManager(100, TestArtifacts.Directory());
-        var job = manager.StartJob(
-            "reload",
-            async (_, token) =>
-            {
-                await Task.Delay(TimeSpan.FromSeconds(30), token);
-                return CompiledCommandResult.Empty;
-            }
-        );
+        var job = manager.StartJob("reload", async (_, token) =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(30), token);
+            return CompiledCommandResult.Empty;
+        });
         var run = manager.RunAsync(job.JobId).AsTask();
         manager.CancelAll();
         manager.CancelAll();
@@ -156,15 +144,12 @@ public class ControlJobManagerTests
             maxEventBuffer: 100,
             artifactDirectory: TestArtifacts.Directory()
         );
-        var job = manager.StartJob(
-            "request-1",
-            (env, _) =>
-            {
-                env.ProgressSink(new JObject { ["step"] = 1 }, "step 1");
-                env.ProgressSink(new JObject { ["step"] = 2 }, "step 2");
-                return ValueTask.FromResult(CompiledCommandResult.Empty);
-            }
-        );
+        var job = manager.StartJob("request-1", (env, _) =>
+        {
+            env.ProgressSink(new JObject { ["step"] = 1 }, "step 1");
+            env.ProgressSink(new JObject { ["step"] = 2 }, "step 2");
+            return ValueTask.FromResult(CompiledCommandResult.Empty);
+        });
         await manager.RunAsync(job.JobId);
         var firstProgress = manager
             .EventsAfter(job.JobId, 0)
@@ -172,9 +157,8 @@ public class ControlJobManagerTests
 
         var later = manager.EventsAfter(job.JobId, firstProgress.Sequence);
 
-        Assert.DoesNotContain(
-            later,
-            e => string.Equals(e.Message, "step 1", StringComparison.Ordinal)
+        Assert.DoesNotContain(later, e =>
+            string.Equals(e.Message, "step 1", StringComparison.Ordinal)
         );
         Assert.Contains(later, e => string.Equals(e.Message, "step 2", StringComparison.Ordinal));
     }
@@ -186,18 +170,15 @@ public class ControlJobManagerTests
             maxEventBuffer: 3,
             artifactDirectory: TestArtifacts.Directory()
         );
-        var job = manager.StartJob(
-            "request-1",
-            (env, _) =>
+        var job = manager.StartJob("request-1", (env, _) =>
+        {
+            for (var i = 0; i < 5; i++)
             {
-                for (var i = 0; i < 5; i++)
-                {
-                    env.ProgressSink(new JObject { ["step"] = i }, $"step {i}");
-                }
-
-                return ValueTask.FromResult(CompiledCommandResult.Empty);
+                env.ProgressSink(new JObject { ["step"] = i }, $"step {i}");
             }
-        );
+
+            return ValueTask.FromResult(CompiledCommandResult.Empty);
+        });
 
         await manager.RunAsync(job.JobId);
 

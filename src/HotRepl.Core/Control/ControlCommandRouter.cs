@@ -122,21 +122,17 @@ internal sealed class ControlCommandRouter
                 requestedTimeout > 0
                     ? TimeSpan.FromMilliseconds(requestedTimeout)
                     : (TimeSpan?)null;
-            var job = _jobs.StartJob(
-                connectionId,
-                message.Id,
-                (env, token) =>
-                {
-                    var compiledContext = new CompiledCommandContext(
-                        requestId: message.Id,
-                        timeout: timeout,
-                        jobId: env.JobId,
-                        progressSink: env.ProgressSink,
-                        artifacts: env.Artifacts
-                    );
-                    return handler.ExecuteAsync(compiledContext, message.Args, token);
-                }
-            );
+            var job = _jobs.StartJob(connectionId, message.Id, (env, token) =>
+            {
+                var compiledContext = new CompiledCommandContext(
+                    requestId: message.Id,
+                    timeout: timeout,
+                    jobId: env.JobId,
+                    progressSink: env.ProgressSink,
+                    artifacts: env.Artifacts
+                );
+                return handler.ExecuteAsync(compiledContext, message.Args, token);
+            });
             _jobCommands[job.JobId] = new PendingJobCommand(message.Id, message.Name);
 
             return new JobAcceptedMessage

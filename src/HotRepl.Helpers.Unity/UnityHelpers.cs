@@ -209,9 +209,9 @@ public static class UnityHelpers
 
     private static MethodInfo ResolveEncodeToPng()
     {
-        var imageConversion =
-            Type.GetType("UnityEngine.ImageConversion, UnityEngine.ImageConversionModule")
-            ?? Type.GetType("UnityEngine.ImageConversion, UnityEngine");
+        var imageConversion = Type.GetType(
+            "UnityEngine.ImageConversion, UnityEngine.ImageConversionModule"
+        ) ?? Type.GetType("UnityEngine.ImageConversion, UnityEngine");
         var method = imageConversion?.GetMethod(
             "EncodeToPNG",
             BindingFlags.Public | BindingFlags.Static
@@ -276,9 +276,8 @@ public static class UnityHelpers
             ["name"] = go.name,
             ["layer"] = goLayer,
             ["active"] = go.activeInHierarchy,
-            ["components"] = Array.ConvertAll(
-                go.GetComponents<Component>(),
-                c => c != null ? (object)c.GetType().Name : "<null>"
+            ["components"] = Array.ConvertAll(go.GetComponents<Component>(), c =>
+                c != null ? (object)c.GetType().Name : "<null>"
             ),
             ["children"] = children,
         };

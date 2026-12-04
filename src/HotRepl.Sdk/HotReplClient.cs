@@ -31,8 +31,7 @@ public sealed class HotReplClient
         {
             await socket.ConnectAsync(_endpoint, timeout.Token).ConfigureAwait(false);
             var channel = new WebSocketFrameChannel(socket);
-            var raw =
-                await channel.ReceiveAsync(timeout.Token).ConfigureAwait(false)
+            var raw = await channel.ReceiveAsync(timeout.Token).ConfigureAwait(false)
                 ?? throw new HotReplProtocolException(
                     "noHandshake",
                     "Server closed before handshake."
