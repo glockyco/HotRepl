@@ -1,5 +1,4 @@
 name = "hotrepl-site"
-main = ".svelte-kit/cloudflare/_worker.js"
 compatibility_date = "2026-05-23"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = false
@@ -9,5 +8,4 @@ pattern = "hotrepl.glockyco.com"
 custom_domain = true
 
 [assets]
-directory = ".svelte-kit/cloudflare"
 binding = "ASSETS"
