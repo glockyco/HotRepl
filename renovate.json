@@ -1,6 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["local>glockyco/renovate-config"],
+  "description": "The Bun hashes workflow commits as the dependency updater App. Renovate treats those commits as its own, so it keeps rebasing and automerging the branch.",
+  "gitIgnoredAuthors": ["316981676+glockyco-dependency-updater[bot]@users.noreply.github.com"],
   "packageRules": [
     {
       "description": "TypeScript 7 awaits tsup and Svelte tooling support",
@@ -31,13 +33,6 @@
       "description": "Lunaris loads Newtonsoft.Json 13.0.3 for every plugin; newer APIs fail at runtime",
       "matchPackageNames": ["Newtonsoft.Json"],
       "allowedVersions": "<=13.0.3"
-    },
-    {
-      "description": "nix/bun-bin.nix pins Bun's hashes for the packageManager version, so a Bun update needs those hashes before CI can pass. Keep it out of the routine group and out of automerge.",
-      "matchDepNames": ["bun"],
-      "matchDepTypes": ["packageManager"],
-      "groupName": "Bun",
-      "automerge": false
     }
   ]
 }

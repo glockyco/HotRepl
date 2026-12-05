@@ -6,8 +6,9 @@
 }:
 
 let
-  # package.json's packageManager is the one Bun version for Nix, CI and Windows. Bumping it
-  # means updating the four hashes below.
+  # package.json's packageManager is the one Bun version for Nix, CI and Windows. After a bump,
+  # scripts/update-bun-hashes.sh writes the hashes below. The Bun hashes workflow runs it on
+  # Renovate's branches.
   version = lib.removePrefix "bun@" (lib.importJSON ../package.json).packageManager;
   artifacts = {
     aarch64-darwin = {
