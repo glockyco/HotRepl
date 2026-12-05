@@ -202,6 +202,18 @@ publishes via npm trusted publishing (OIDC, no token) and creates one tagged Git
 published package. The workflow authenticates release branch pushes and PR operations with the
 dependency updater GitHub App so GitHub runs CI for the release PR.
 
+## Website
+
+`site/` is the website at https://hotrepl.glockyco.com. It deploys by hand, with
+`CLOUDFLARE_API_TOKEN` set:
+
+```bash
+bun run --cwd site build
+bun run --cwd site cf-deploy
+```
+
+Afterwards, load `/` and `/protocol` in a browser.
+
 ## Shell Conventions
 
 Always use non-interactive flags to avoid hanging:
