@@ -14,22 +14,22 @@ let
     aarch64-darwin = {
       archive = "bun-darwin-aarch64.zip";
       directory = "bun-darwin-aarch64";
-      hash = "sha256-tda8LhPK8U5XyJZh6J79Bz/xYWW0G/5DiCYWQQYJzRA=";
+      hash = "sha256-wkDX8My5DCY6hJ/NsJt+5iYw2SE0jtaq/ahrnVd7xRA=";
     };
     x86_64-darwin = {
       archive = "bun-darwin-x64.zip";
       directory = "bun-darwin-x64";
-      hash = "sha256-pJcud4zOS2oZTX0onzJqphV21x2At6U+naLzc5Vm5f0=";
+      hash = "sha256-UKNJH3Orwv6BZzFxqFdi07wswWgMzsrdmD3pmt93l34=";
     };
     aarch64-linux = {
       archive = "bun-linux-aarch64.zip";
       directory = "bun-linux-aarch64";
-      hash = "sha256-GGVqO/DqVkH1eWrkITt1JVV5pwoP3tLzN5M3hVaM34Q=";
+      hash = "sha256-uqa7NvUdblhWHgK76oJQOKnfRU9nPW13bou/hvjHhQ4=";
     };
     x86_64-linux = {
       archive = "bun-linux-x64.zip";
       directory = "bun-linux-x64";
-      hash = "sha256-lFWbO1KJlaSUUvnyQEzsdPLv19BuCgAKjNIUsCw2Zus=";
+      hash = "sha256-v4zL+ysLgBWeD5ptFcVTF63YB3U028YTCj7bUvzLOVw=";
     };
   };
   artifact = artifacts.${stdenvNoCC.hostPlatform.system};
