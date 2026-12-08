@@ -59,14 +59,20 @@ jobs:
       - name: Typecheck TypeScript packages
         run: bun run typecheck
 
+  # Checks what Renovate cannot: release-age gates for lock file maintenance and
+  # versions that must change together across files.
+  renovate-policy:
+    uses: glockyco/renovate-config/.github/workflows/consumer.yml@edc8ab85eaab51b5dce98dcbbcf8851dc10b06e4 # v1.0.1
+
   ci-success:
     name: CI Success
     if: always()
-    needs: [check, windows-packages]
+    needs: [check, windows-packages, renovate-policy]
     runs-on: ubuntu-latest
     steps:
       - name: Require every platform check
         env:
           RESULT: ${{ needs.check.result }}
           WINDOWS_RESULT: ${{ needs.windows-packages.result }}
-        run: test "$RESULT" = success && test "$WINDOWS_RESULT" = success
+          POLICY_RESULT: ${{ needs.renovate-policy.result }}
+        run: test "$RESULT" = success && test "$WINDOWS_RESULT" = success && test "$POLICY_RESULT" = success
