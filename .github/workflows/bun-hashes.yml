@@ -33,7 +33,7 @@ jobs:
           permission-contents: write
 
       # The App token makes the push run CI, which a GITHUB_TOKEN push would not.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.head_ref }}
           token: ${{ steps.app-token.outputs.token }}
