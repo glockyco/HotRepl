@@ -21,32 +21,18 @@ for this repository. Run `nix run .#doctor` to report the pinned tools and optio
 assemblies. BepInEx host builds require `lib/`, `src/HotRepl.BepInEx/lib/`, and `Local.props`; Core
 and package work does not.
 
-Common local checks:
+Run the affected C# project or TypeScript package check without asking. These additional checks
+cover schema, documentation and workflow changes:
 
 ```bash
-dotnet build src/HotRepl.Core/ --nologo -v q
-dotnet test tests/HotRepl.Tests/ --nologo -v q
-bun run test
-bun run typecheck
 bun run schemas:export
 dprint check
 typos
 actionlint
 ```
 
-Use the pinned repository gate:
-
-```bash
-nix run .#check
-```
-
-`pre-commit` auto-fixes staged C#, TypeScript, and documentation formatting. `nix run .#check` runs
-the complete pre-push gate in the same environment as CI.
-
-`--force` is required when no commits are ahead of `origin/HEAD` (e.g., a fresh checkout on `main`,
-or manually validating before pushing). Without it, lefthook 2.x silently skips every command with
-"no matching push files" and the gate passes vacuously. `git push` itself triggers the hook with
-push refs and does not need `--force`.
+For branch acceptance, run `nix run .#check`. It runs the pinned pre-push gate used by CI, even when
+no refs are ahead. `lefthook.yml` defines the staged formatting and check hooks.
 
 ## Targeted checks
 
@@ -90,20 +76,14 @@ bun run --cwd packages/mcp typecheck
 Protocol/client behavior belongs in TypeScript package tests. Prefer `FakeRuntime` and `MockSession`
 for deterministic SDK, CLI, MCP, and consumer-facade coverage.
 
-## Verification expectations
-
-- Run the narrowest command that covers the change before yielding.
-- For C# behavior, prefer xUnit coverage under `tests/HotRepl.Tests/`.
-- For protocol, SDK, CLI, MCP, and conformance behavior, update package tests under
-  `packages/*/test`.
-- Before claiming branch-level completion, run `nix run .#check`.
+For C# behavior, use the xUnit coverage under `tests/HotRepl.Tests/`.
 
 ## Authoring Typed Commands
 
 Use [`docs/authoring-commands.md`](docs/authoring-commands.md) when adding or changing typed control
 commands. The canonical sample catalog is `src/HotRepl.UnityCommands/Commands/`, packaged by
 `src/HotRepl.UnityCommands.BepInEx`, `src/HotRepl.UnityCommands.MelonLoader`, and the integrated
-`src/HotRepl.Host.Lunaris` entry point; update those samples when the command-authoring API changes.
+`src/HotRepl.Host.Lunaris` entry point. Update those samples when the command-authoring API changes.
 
 ## Architecture Invariants
 
@@ -118,58 +98,49 @@ These are non-discoverable requirements; do not "simplify" them away:
 - Control handlers execute through the main-thread tick path, never directly from WebSocket
   callbacks.
 - v2 has no auth/lease protocol. Loopback plus single-client replacement is the authority boundary.
-- Addressed responses go only to the originating connection; never fall back to a replacement
-  client.
+- Send addressed responses only to the originating connection, never to a replacement client.
 - Artifacts are references (`uri`, `path`, `sha256`, `byteSize`, `finalized`), not bulk payloads.
-- BepInEx ships `HotRepl.Core.dll` and Core dependencies side-by-side; do not ILRepack/internalize
-  Core, Fleck, or Newtonsoft.Json into `HotRepl.BepInEx.dll`.
+- BepInEx ships `HotRepl.Core.dll` and Core dependencies side-by-side. Do not ILRepack or
+  internalize Core, Fleck, or Newtonsoft.Json into `HotRepl.BepInEx.dll`.
 - Lunaris ships only the copy-ready `bin/<Configuration>/netstandard2.1/plugins/HotRepl/` directory.
   Never ship Roslyn/BCL facades or loader-provided Newtonsoft.Json, Harmony, Unity, or Lunaris DLLs:
-  Lunaris eagerly loads non-plugin DLLs as permanent libraries. OnDestroy must remove registrations,
-  static host references, and logging hooks as well as disposing the engine.
-- Evaluator timeout is capability-driven. `HardAbort` may abort the main thread; `Cooperative`
+  Lunaris eagerly loads non-plugin DLLs as permanent libraries. `OnDestroy` must remove
+  registrations, static host references, and logging hooks as well as disposing the engine.
+- Evaluator timeout is capability-driven. `HardAbort` may abort the main thread. `Cooperative`
   cannot preempt every runtime loop.
 - Mono.CSharp evaluates submitted code as C# 7.x. Do not raise this without replacing the evaluator.
 - Do not update `mcs.dll` without running the full smoke test suite against a running game.
 
+Run live smokes in a test game only when the task covers them. Ask before writing to a game
+installation or changing a live save. Claims about game behavior come from the running game or a
+recording of the same build.
+
 ## Domain Constraints Agents Often Get Wrong
 
-- **`varName * expr` is a parser bug in mcs.dll**: when `varName` was defined in a prior eval,
-  Mono's interactive parser reads `varName * 2` as a pointer-type declaration. Use `2 * varName`.
-  This is a mcs.dll limitation — do not attempt to fix it in HotRepl.
-- **`Thread.Abort` and tight loops**: Mono does not inject safepoints at loop back-edges. A
-  `while(true){}` eval may not abort on timeout. This is a Mono runtime limitation — document it, do
-  not work around it in HotRepl.
-- **Type memory leak**: class/struct/enum definitions loaded via persistent eval sessions may not be
-  reclaimed until process exit. `reset` recreates the evaluator state but is not a full assembly
-  unload boundary; use `Roslyn.Isolated` for stateless .NET 6 audit snippets.
-- **Single client**: only one WebSocket connection is active at a time. A new connection replaces
-  the prior session. Requests that session left queued are dropped, except its job cancellations,
-  and its subscriptions stop. An eval it already started finishes without a recipient.
+- For a variable defined in a prior eval, write `2 * varName` instead of `varName * 2`. The
+  interactive parser in `mcs.dll` reads the latter as a pointer-type declaration.
+- Mono does not inject safepoints at loop back-edges. A `while(true){}` eval may not abort on
+  timeout. Document this runtime limit rather than working around it in HotRepl.
+- Persistent eval types may stay in memory until process exit. `reset` recreates the evaluator
+  without unloading assemblies. Use `Roslyn.Isolated` for stateless .NET 6 audit snippets.
+- A new WebSocket client replaces the prior session. Its queued requests are dropped except for job
+  cancellations, and its subscriptions stop. An eval it already started finishes without a
+  recipient.
 
 ## Adding Protocol Messages
 
-1. Add a `MessageType` const in `src/HotRepl.Protocol/MessageType.cs`.
-2. Add the inbound or outbound C# record in `src/HotRepl.Protocol/Messages/Inbound/` or
-   `Messages/Outbound/` (one public type per file; CI's MA0048 enforces this).
-3. Add or update TypeScript types and schemas in `packages/protocol/src/`.
-4. Handle the inbound type in `src/HotRepl.Core/Server/MessageRouter.cs`.
-5. Add an `IEngineCommand` implementation if the message needs main-thread dispatch.
-6. Add the `eval_result` / `eval_error` / `*_result` response in `ReplEngine.cs`.
-7. Add xUnit and/or package test coverage.
+Follow [Changing the protocol](README.md#changing-the-protocol) for the C# and TypeScript message
+contracts and their tests.
 
 ## Code Conventions
 
-- `HotRepl.Core` targets `netstandard2.0` and `netstandard2.1`; host adapters target their loader
-  runtime. Keep Core free of loader-specific dependencies.
+- `HotRepl.Core` targets `netstandard2.0` and `netstandard2.1`. Host adapters target their loader
+  runtime.
 - Newtonsoft.Json for C# protocol serialization. Do not add a second C# JSON library.
 - Fleck for WebSocket. Do not add a second WebSocket library.
-- Bun workspaces own the TypeScript SDK, CLI, MCP, testing, and conformance packages. `HotRepl.Sdk`
-  and `HotRepl.Testing` under `src/` are the first-party C# SDK and test harness; they pack to NuGet
-  (`<IsPackable>true</IsPackable>`) but are not yet published.
+- Bun workspaces own the TypeScript SDK, CLI, MCP, testing, and conformance packages. The
+  first-party C# packages `HotRepl.Sdk` and `HotRepl.Testing` pack to NuGet but are not published.
 - XML doc comments on all public symbols in `IReplHost.cs`, `ReplEngine.cs`, `ReplConfig.cs`.
-- CSharpier formats every `.cs` file. CSharpier.MsBuild fails the build on unformatted code; the
-  `pre-commit` hook auto-fixes staged C# before each commit.
 - No broad suppression baselines. Use targeted `[SuppressMessage]` with justification when a
   suppression is semantically required.
 
@@ -185,27 +156,27 @@ The four publishable npm packages (`@hotrepl/protocol`, `@hotrepl/sdk`, `@hotrep
 [changesets](https://github.com/changesets/changesets). `@hotrepl/testing` and
 `@hotrepl/conformance` are workspace-internal (`"private": true`) and never publish.
 
-When you ship a PR that changes any publishable package, add a changeset:
+Add a changeset for a PR that changes any publishable package:
 
 ```bash
 bun changeset
 ```
 
 Pick the affected package(s) and a bump type (`patch` / `minor` / `major`). Write the summary for
-the consumer, not the diff — it becomes the `CHANGELOG.md` entry and the GitHub Release body.
+the consumer. It becomes the `CHANGELOG.md` entry and the GitHub Release body.
 
 `updateInternalDependencies: "patch"` is configured, so internal dependents auto-bump as patches.
 Listing only the directly-changed package is enough.
 
-The workflow opens a `chore(release): version packages` PR on push to `main`. Merging that PR
-publishes via npm trusted publishing (OIDC, no token) and creates one tagged GitHub Release per
-published package. The workflow authenticates release branch pushes and PR operations with the
-dependency updater GitHub App so GitHub runs CI for the release PR.
+Ask before pushing, dispatching the release workflow, or merging the release PR. On push to `main`,
+the workflow opens or updates the `chore(release): version packages` PR using the dependency updater
+GitHub App so CI runs. Merging that PR triggers npm trusted publishing (OIDC, no token) and creates
+one tagged GitHub Release per published package. Manual dispatch also runs this workflow.
 
 ## Website
 
-`site/` is the website at https://hotrepl.glockyco.com. It deploys by hand, with
-`CLOUDFLARE_API_TOKEN` set:
+Build the website at `site/` locally without asking. Ask before `cf-deploy`, which publishes to
+https://hotrepl.glockyco.com. Set `CLOUDFLARE_API_TOKEN` for an approved deploy:
 
 ```bash
 bun run --cwd site build
@@ -213,15 +184,3 @@ bun run --cwd site cf-deploy
 ```
 
 Afterwards, load `/` and `/protocol` in a browser.
-
-## Shell Conventions
-
-Always use non-interactive flags to avoid hanging:
-
-```bash
-cp -f src dst
-mv -f src dst
-rm -f file
-rm -rf directory
-dotnet build --nologo -v q
-```

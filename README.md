@@ -196,6 +196,17 @@ Run the repository's CI gate from the repository root:
 nix run .#check
 ```
 
+### Changing the protocol
+
+1. Add the message constant in `src/HotRepl.Protocol/MessageType.cs`.
+2. Add the C# record in `src/HotRepl.Protocol/Messages/Inbound/` or `Messages/Outbound/`. Keep one
+   public type per file (`MA0048`).
+3. Update the TypeScript types and schemas in `packages/protocol/src/`.
+4. Route the inbound message in `src/HotRepl.Core/Server/MessageRouter.cs`. Add an `IEngineCommand`
+   if it needs main-thread dispatch.
+5. Add the `eval_result`, `eval_error`, or `*_result` response in `ReplEngine.cs` and cover the
+   message with the affected xUnit or TypeScript package tests.
+
 ## License
 
 [MIT](LICENSE).
