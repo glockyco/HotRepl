@@ -5,6 +5,19 @@
   "gitIgnoredAuthors": ["316981676+glockyco-dependency-updater[bot]@users.noreply.github.com"],
   "packageRules": [
     {
+      "description": "Changesets owns the version of this private workspace package. Enable npm lookups only if it is published independently.",
+      "matchDatasources": ["npm"],
+      "matchPackageNames": ["@hotrepl/testing"],
+      "enabled": false
+    },
+    {
+      "description": "BepInEx.Core is on the BepInEx feed, not nuget.org. Keep updates on the supported BepInEx 5 loader line until the plugins are ported to a newer loader.",
+      "matchDatasources": ["nuget"],
+      "matchPackageNames": ["BepInEx.Core"],
+      "registryUrls": ["https://nuget.bepinex.dev/v3/index.json"],
+      "allowedVersions": ">=5.0.0 <6.0.0"
+    },
+    {
       "description": "TypeScript 7 awaits tsup and Svelte tooling support",
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<7"
