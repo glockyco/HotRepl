@@ -228,3 +228,6 @@ hotrepl journal --limit 20                       # recent eval/command entries
 | One client at a time              | Reconnecting replaces the session, drops its queued requests and stops its subscriptions                                                                  |
 | IL2CPP requires MelonLoader host  | Use `hotrepl info` to verify host/evaluator metadata before IL2CPP audits                                                                                 |
 | Type definitions leak memory      | Persistent evaluator sessions can emit assemblies that are not reclaimed until process exit; use `Roslyn.Isolated` for stateless snippets on .NET 6 hosts |
+
+The README's [process-specific settings](../../../README.md#choose-process-specific-settings) cover
+ports, several games and checking whether an endpoint is in use.

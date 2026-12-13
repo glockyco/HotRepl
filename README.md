@@ -85,6 +85,15 @@ Start the game before connecting a client. If you run several game processes, gi
 configuration for that process. Point the client at the corresponding endpoint with `HOTREPL_URL`
 for the CLI and MCP server, or the SDK's explicit connection options.
 
+Check that a port is free before you start a game on it, for example with
+`lsof -nP -iTCP:<port> -sTCP:LISTEN` on macOS. When two games use one port, a client can reach the
+older game while the newer one is on screen, and under Wine it can reach either of them. A reachable
+endpoint therefore doesn't tell you which game answers: check `UnityEngine.Application.productName`
+before you trust a result.
+
+A host serves one client. Any new connection replaces it, even one that only reads the handshake, so
+check whether an endpoint is in use with a plain TCP connection, not with a HotRepl client.
+
 ## Connect from the command line
 
 With Node.js and npm installed, check that the game is reachable and evaluate a live value:
