@@ -39,7 +39,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Analyzers (applied via Directory.Build.props)">
-    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.357" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.362" />
     <PackageVersion Include="xunit.analyzers" Version="2.4.0" />
     <PackageVersion Include="CSharpier.MsBuild" Version="1.4.3" />
   </ItemGroup>
