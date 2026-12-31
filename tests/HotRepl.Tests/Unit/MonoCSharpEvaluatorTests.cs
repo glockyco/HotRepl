@@ -8,6 +8,8 @@ using Xunit;
 
 namespace HotRepl.Tests.Unit;
 
+// Covers the report printer only. The evaluator itself needs AppDomain.DefineDynamicAssembly, which
+// .NET 10 does not have, so its evaluations are checked in a running Unity Mono game.
 public class MonoCSharpEvaluatorTests
 {
     [Fact]

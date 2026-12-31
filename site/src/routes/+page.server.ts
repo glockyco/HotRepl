@@ -2,6 +2,7 @@ import { codeToHtml } from "shiki";
 
 export const prerender = true;
 
+// The standard github-light theme's orange tokens have too little contrast on white for WCAG AA.
 const themes = { light: "github-light-high-contrast", dark: "github-dark" };
 
 const sdkSource = `import { connect } from "@hotrepl/sdk";
