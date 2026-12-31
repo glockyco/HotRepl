@@ -11,6 +11,7 @@ export const load: PageServerLoad = async () => {
   const highlightJson = (code: string) =>
     codeToHtml(code, {
       lang: "json",
+      // The standard github-light theme's orange tokens have too little contrast on white for WCAG AA.
       themes: { light: "github-light-high-contrast", dark: "github-dark" },
       defaultColor: false,
     });

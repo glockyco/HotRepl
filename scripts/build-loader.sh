@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# This is a script and not a Nix derivation because the game's proprietary assemblies
+# must not enter the Nix store or a binary cache.
+
 usage() {
   cat <<'USAGE'
 Usage:

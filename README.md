@@ -184,7 +184,6 @@ untrusted or long-running snippets.
 - [Command authoring](docs/authoring-commands.md) covers schemas, handlers, jobs and artifacts.
 - [Protocol reference](docs/control-plane-protocol.md) and
   [protocol package](packages/protocol/README.md) cover custom clients.
-- [Behavior specifications](openspec/specs) describe the runtime contracts.
 - [AGENTS.md](AGENTS.md) covers development setup, targeted checks, host builds and architecture
   constraints.
 - [Site package](site/package.json) defines website development and build commands.

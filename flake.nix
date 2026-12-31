@@ -3,20 +3,12 @@
 
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.2605";
-
-    # Defines the OpenSpec artifact check every repository on this workstation
-    # runs, so the commands and the pinned CLI live in one place.
-    fleet = {
-      url = "github:glockyco/omp-agent-setup";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs =
     {
       self,
       nixpkgs,
-      fleet,
     }:
     let
       systems = [
@@ -28,6 +20,8 @@
       forAllSystems = nixpkgs.lib.genAttrs systems;
       revision = self.rev or self.dirtyRev or "dirty-local-checkout";
 
+      # Darwin takes the prebuilt .NET, because building it from source pulls in
+      # Swift and a long compiler chain whenever the shell changes.
       dotnetPackages =
         pkgs:
         if pkgs.stdenv.hostPlatform.isDarwin then
@@ -166,10 +160,6 @@
       );
 
       checks = forAllSystems (system: {
-        openspec = fleet.lib.openspecCheck {
-          pkgs = nixpkgs.legacyPackages.${system};
-          src = ./.;
-        };
         devShell = self.devShells.${system}.default;
         inherit (self.packages.${system})
           build-loader
